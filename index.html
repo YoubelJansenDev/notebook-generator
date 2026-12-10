@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Notebook PDF Generator</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Library jsPDF versi offline lokal -->
+  <script src="jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h1>Notebook PDF</h1>
+      <p class="subtitle">Generator kertas catatan lokal & unlimited</p>
+
+      <div class="form-group">
+        <label for="filename">Nama File PDF</label>
+        <input type="text" id="filename" value="Catatan-Baru" placeholder="Contoh: Kalkulus-Bab-1" />
+      </div>
+
+      <div class="form-group">
+        <label>Warna Kertas</label>
+        <div class="theme-grid" id="themeSelector">
+          <button type="button" class="theme-btn active" data-theme="blueprint">
+            <span class="swatch" style="background:#2E62B5;"></span> Blueprint
+          </button>
+          <button type="button" class="theme-btn" data-theme="white">
+            <span class="swatch" style="background:#FFFFFF; border:1px solid #ccc;"></span> Putih
+          </button>
+          <button type="button" class="theme-btn" data-theme="cream">
+            <span class="swatch" style="background:#FAF7F0; border:1px solid #ddd;"></span> Cream
+          </button>
+          <button type="button" class="theme-btn" data-theme="dark">
+            <span class="swatch" style="background:#1E1F24;"></span> Dark
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="pattern">Jenis Kertas</label>
+        <select id="pattern">
+          <option value="blank">Polos (Blank)</option>
+          <option value="dotted" selected>Dotted (Titik Halus)</option>
+          <option value="grid">Grid (Kotak Full-Bleed)</option>
+          <option value="lined">Buku Tulis (Garis Biasa)</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="paperSize">Ukuran</label>
+          <select id="paperSize">
+            <option value="a4" selected>A4</option>
+            <option value="b5">B5</option>
+            <option value="a5">A5</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="orientation">Orientasi</label>
+          <select id="orientation">
+            <option value="portrait" selected>Vertikal</option>
+            <option value="landscape">Horizontal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" id="spacingGroup">
+          <label for="spacing">Jarak Pola (mm)</label>
+          <select id="spacing">
+            <option value="4">4 mm (Rapat)</option>
+            <option value="5" selected>5 mm (Standar)</option>
+            <option value="6">6 mm</option>
+            <option value="7">7 mm</option>
+            <option value="8">8 mm (Buku Tulis)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="pageCount">Jumlah Halaman</label>
+          <input type="number" id="pageCount" value="10" min="1" max="200" />
+        </div>
+      </div>
+
+      <button type="button" id="btnGenerate" class="btn-primary">
+        Download PDF
+      </button>
+    </aside>
+
+    <main class="preview-area">
+      <div class="preview-header">
+        <span id="previewInfo">A4 • Vertikal • Dotted 5mm</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
