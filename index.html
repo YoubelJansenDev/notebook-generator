@@ -2,21 +2,22 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Local Notebook PDF Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Local Notes — Offline Notebook</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- Library jsPDF versi offline lokal -->
   <script src="jspdf.umd.min.js"></script>
 </head>
 <body>
-  <div class="container">
+
+  <!-- TAMPILAN 1: HOME & BUAT BUKU BARU -->
+  <div id="homeView" class="home-container">
     <aside class="sidebar">
-      <h1>Notebook PDF</h1>
-      <p class="subtitle">Generator kertas catatan lokal & unlimited</p>
+      <h1>Local Notes</h1>
+      <p class="subtitle">Catatan offline ala GoodNotes & Export PDF</p>
 
       <div class="form-group">
-        <label for="filename">Nama File PDF</label>
-        <input type="text" id="filename" value="Catatan-Baru" placeholder="Contoh: Kalkulus-Bab-1" />
+        <label for="bookTitle">Judul Buku</label>
+        <input type="text" id="bookTitle" value="Catatan Kalkulus" placeholder="Contoh: Algoritma & Struktur Data" />
       </div>
 
       <div class="form-group">
@@ -41,8 +42,8 @@
         <label for="pattern">Jenis Kertas</label>
         <select id="pattern">
           <option value="blank">Polos (Blank)</option>
-          <option value="dotted" selected>Dotted (Titik Halus)</option>
-          <option value="grid">Grid (Kotak Full-Bleed)</option>
+          <option value="dotted">Dotted (Titik Halus)</option>
+          <option value="grid" selected>Grid (Kotak Full-Bleed)</option>
           <option value="lined">Buku Tulis (Garis Biasa)</option>
         </select>
       </div>
@@ -79,22 +80,77 @@
         </div>
 
         <div class="form-group">
-          <label for="pageCount">Jumlah Halaman</label>
-          <input type="number" id="pageCount" value="10" min="1" max="200" />
+          <label for="initialPages">Halaman Awal</label>
+          <input type="number" id="initialPages" value="2" min="1" max="50" />
         </div>
       </div>
 
-      <button type="button" id="btnGenerate" class="btn-primary">
-        Download PDF
+      <button type="button" id="btnCreateBook" class="btn-primary">
+        Buat & Mulai Menulis
       </button>
     </aside>
 
-    <main class="preview-area">
-      <div class="preview-header">
-        <span id="previewInfo">A4 • Vertikal • Dotted 5mm</span>
+    <main class="library-area">
+      <div class="library-header">
+        <h2>Buku Tersimpan di Perangkat</h2>
+        <span class="badge-offline">Auto-Save Lokal</span>
       </div>
-      <div class="canvas-wrapper">
-        <canvas id="previewCanvas"></canvas>
+      <div id="savedBooksList" class="books-grid">
+        <!-- Daftar buku dari IndexedDB muncul di sini -->
+      </div>
+    </main>
+  </div>
+
+  <!-- TAMPILAN 2: WORKSPACE MENULIS -->
+  <div id="editorView" class="editor-container hidden">
+    <header class="toolbar">
+      <div class="tool-group">
+        <button type="button" id="btnBackHome" class="tool-btn" title="Kembali ke Daftar Buku">
+          ← Buku
+        </button>
+        <input type="text" id="activeBookTitle" class="title-input" value="Catatan" />
+      </div>
+
+      <!-- Alat Tulis -->
+      <div class="tool-group">
+        <button type="button" class="tool-btn active" data-tool="pen">Pena</button>
+        <button type="button" class="tool-btn" data-tool="highlighter">Stabilo</button>
+        <button type="button" class="tool-btn" data-tool="eraser">Hapus</button>
+      </div>
+
+      <!-- Palet Warna -->
+      <div class="tool-group" id="colorPalette">
+        <!-- Diisi otomatis sesuai alat (Pena / Stabilo) -->
+      </div>
+
+      <!-- Ketebalan -->
+      <div class="tool-group" id="sizeSelector">
+        <button type="button" class="size-btn" data-size="thin" title="Tipis"><span class="dot s"></span></button>
+        <button type="button" class="size-btn active" data-size="medium" title="Sedang"><span class="dot m"></span></button>
+        <button type="button" class="size-btn" data-size="thick" title="Tebal"><span class="dot l"></span></button>
+      </div>
+
+      <!-- Undo / Redo & Palm Rejection -->
+      <div class="tool-group">
+        <button type="button" id="btnUndo" class="tool-btn" title="Undo">Undo</button>
+        <button type="button" id="btnRedo" class="tool-btn" title="Redo">Redo</button>
+        <button type="button" id="btnPencilOnly" class="tool-btn active" title="Kunci sentuhan jari agar hanya Apple Pencil / Mouse yang menggambar">
+          Pencil Only: ON
+        </button>
+      </div>
+
+      <!-- Halaman & Export -->
+      <div class="tool-group">
+        <button type="button" id="btnAddPage" class="tool-btn">+ Halaman</button>
+        <button type="button" id="btnExportPdf" class="btn-export">Export PDF</button>
+      </div>
+    </header>
+
+    <div id="saveStatus" class="save-indicator">Tersimpan</div>
+
+    <main id="workspaceScroll" class="workspace-scroll">
+      <div id="pagesContainer" class="pages-container">
+        <!-- Kanvas halaman buku di-render di sini -->
       </div>
     </main>
   </div>
