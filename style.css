@@ -115,11 +115,15 @@ input:focus, select:focus {
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.08s;
 }
 
 .btn-primary:hover {
   background: #3a73cf;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
 }
 
 .preview-area {

@@ -13,10 +13,8 @@ const PAPER_SIZES = {
   a5: [148, 210]
 };
 
-// State aktif
 let currentTheme = "blueprint";
 
-// Ambil elemen DOM
 const elFilename    = document.getElementById("filename");
 const elPattern     = document.getElementById("pattern");
 const elPaperSize   = document.getElementById("paperSize");
@@ -29,7 +27,6 @@ const elPreviewInfo = document.getElementById("previewInfo");
 const canvas        = document.getElementById("previewCanvas");
 const ctx           = canvas.getContext("2d");
 
-// Helper: konversi hex ke array [R, G, B] untuk jsPDF
 function hexToRgb(hex) {
   const clean = hex.replace("#", "");
   return [
@@ -39,7 +36,6 @@ function hexToRgb(hex) {
   ];
 }
 
-// Ambil seluruh konfigurasi aktif
 function getConfig() {
   const sizeKey = elPaperSize.value;
   const orientation = elOrientation.value;
@@ -47,10 +43,11 @@ function getConfig() {
   const width = orientation === "portrait" ? baseW : baseH;
   const height = orientation === "portrait" ? baseH : baseW;
 
+  const rawName = elFilename.value.trim().replace(/\.pdf$/i, "");
+
   return {
-    filename: elFilename.value.trim() || "Catatan-Baru",
+    filename: rawName || "Catatan-Baru",
     theme: THEMES[currentTheme],
-    themeName: currentTheme,
     pattern: elPattern.value,
     sizeKey,
     orientation,
@@ -77,7 +74,6 @@ function renderPreview() {
     cfg.orientation === "portrait" ? "Vertikal" : "Horizontal"
   } • ${patternLabels[cfg.pattern]}`;
 
-  // Skala preview agar pas di layar & tajam di layar Retina/iPad
   const maxW = 460;
   const maxH = 580;
   const scale = Math.min(maxW / cfg.width, maxH / cfg.height);
@@ -93,11 +89,10 @@ function renderPreview() {
 
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-  // Gambar background kertas
+  // Background kertas
   ctx.fillStyle = cfg.theme.bg;
   ctx.fillRect(0, 0, cfg.width, cfg.height);
 
-  // Gambar pola
   if (cfg.pattern === "grid") {
     ctx.strokeStyle = cfg.theme.line;
     ctx.lineWidth = 0.22;
@@ -138,7 +133,6 @@ function renderPreview() {
 
     for (let y = topMargin; y <= cfg.height - bottomMargin; y += cfg.spacing) {
       ctx.beginPath();
-      // Garis paling atas (header buku tulis) sedikit lebih tegas
       ctx.lineWidth = y === topMargin ? 0.35 : 0.22;
       ctx.moveTo(0, y);
       ctx.lineTo(cfg.width, y);
@@ -152,7 +146,6 @@ function drawPdfPage(doc, cfg) {
   const w = doc.internal.pageSize.getWidth();
   const h = doc.internal.pageSize.getHeight();
 
-  // Background kertas
   const [bgR, bgG, bgB] = hexToRgb(cfg.theme.bg);
   doc.setFillColor(bgR, bgG, bgB);
   doc.rect(0, 0, w, h, "F");
@@ -184,7 +177,6 @@ function drawPdfPage(doc, cfg) {
     const startX = (w - cols * cfg.spacing) / 2;
     const startY = (h - rows * cfg.spacing) / 2;
 
-    // Radius 0.22 mm = titik sangat halus, tidak mengganggu tulisan
     for (let r = 0; r <= rows; r++) {
       for (let c = 0; c <= cols; c++) {
         doc.circle(startX + c * cfg.spacing, startY + r * cfg.spacing, 0.22, "F");
@@ -207,21 +199,39 @@ function drawPdfPage(doc, cfg) {
 
 // 3. GENERATE & DOWNLOAD PDF
 function generatePDF() {
-  const cfg = getConfig();
-  const { jsPDF } = window.jspdf;
+  const jsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
 
-  const doc = new jsPDF({
-    orientation: cfg.orientation,
-    unit: "mm",
-    format: PAPER_SIZES[cfg.sizeKey]
-  });
-
-  for (let i = 0; i < cfg.pages; i++) {
-    if (i > 0) doc.addPage();
-    drawPdfPage(doc, cfg);
+  if (!jsPDFConstructor) {
+    alert("Library jsPDF belum termuat. Pastikan file 'jspdf.umd.min.js' ada di satu folder dengan index.html.");
+    return;
   }
 
-  doc.save(`${cfg.filename}.pdf`);
+  const cfg = getConfig();
+  elBtnGenerate.textContent = "Membuat PDF...";
+  elBtnGenerate.disabled = true;
+
+  setTimeout(() => {
+    try {
+      const doc = new jsPDFConstructor({
+        orientation: cfg.orientation,
+        unit: "mm",
+        format: PAPER_SIZES[cfg.sizeKey]
+      });
+
+      for (let i = 0; i < cfg.pages; i++) {
+        if (i > 0) doc.addPage();
+        drawPdfPage(doc, cfg);
+      }
+
+      doc.save(`${cfg.filename}.pdf`);
+    } catch (err) {
+      console.error(err);
+      alert("Gagal membuat PDF: " + err.message);
+    } finally {
+      elBtnGenerate.textContent = "Download PDF";
+      elBtnGenerate.disabled = false;
+    }
+  }, 30);
 }
 
 // Event listener pilihan tema
@@ -234,7 +244,6 @@ document.querySelectorAll(".theme-btn").forEach((btn) => {
   });
 });
 
-// Otomatis sesuaikan jarak pola standar saat ganti jenis kertas
 elPattern.addEventListener("change", () => {
   if (elPattern.value === "lined") {
     elSpacing.value = "8";
@@ -250,5 +259,4 @@ elPattern.addEventListener("change", () => {
 
 elBtnGenerate.addEventListener("click", generatePDF);
 
-// Render awal saat halaman dibuka
 renderPreview();
